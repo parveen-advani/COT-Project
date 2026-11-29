@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#142940">
+  <title>RoomPulse · Lab climate monitor</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to monitor</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a href="#main" class="brand" aria-label="RoomPulse overview"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>RoomPulse</a>
+      <nav aria-label="Dashboard sections"><a href="#main">Overview</a><a href="#incident-log">Incident log</a><a href="#twin">Device twin</a></nav>
+      <span class="local-tag"><span aria-hidden="true" class="sim-dot"></span>Local simulator</span>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="page-title" aria-labelledby="title">
+      <div>
+        <p class="site-label">Campus computer lab</p>
+        <h1 id="title">Lab climate monitor</h1>
+        <p class="context">Virtual environment sensor <span class="sep">/</span> <code id="device-id">lab-node-01</code></p>
+      </div>
+      <a class="export" href="/api/export.csv" download><span class="download-icon" aria-hidden="true">↓</span> Export readings</a>
+    </section>
+    <p id="server-status" class="server-error" role="status" hidden></p>
+    <noscript><p class="server-error">Enable JavaScript to view live telemetry and control the simulator.</p></noscript>
+    <section class="metrics" aria-label="Latest device readings">
+      <article id="temperature-card" class="metric">
+        <div class="metric-main">
+          <h2>Temperature</h2>
+          <p class="measure"><strong id="current-temperature">—</strong><span>°C</span></p>
+          <p class="metric-caption"><span id="temperature-limit">Loading device limit…</span><span id="temperature-status" class="metric-status"></span></p>
+        </div>
+        <span class="metric-icon temp-icon" aria-hidden="true"><i></i></span>
+      </article>
+      <article id="humidity-card" class="metric">
+        <div class="metric-main">
+          <h2>Relative humidity</h2>
+          <p class="measure"><strong id="current-humidity">—</strong><span>%</span></p>
+          <p class="metric-caption"><span id="humidity-limit">Loading device limit…</span><span id="humidity-status" class="metric-status"></span></p>
+        </div>
+        <span class="metric-icon humidity-icon" aria-hidden="true"><i></i></span>
+      </article>
+      <article id="link-card" class="metric">
+        <div class="metric-main">
+          <h2>Device link</h2>
+          <p class="measure link-measure"><strong id="link-state">Waiting</strong></p>
+          <p class="metric-caption" id="last-seen">Waiting for a sample</p>
+        </div>
+        <span class="metric-icon signal-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+      </article>
+    </section>
+    <div class="workspace-grid">
+      <section class="chart-panel" aria-labelledby="chart-heading">
+        <div class="chart-head">
+          <div><p class="panel-label">MQTT telemetry</p><h2 id="chart-heading">Sensor history</h2></div>
+          <div class="chart-tabs" role="group" aria-label="Metric to plot"><button type="button" data-metric="temperature" aria-pressed="true">Temp.</button><button type="button" data-metric="humidity" aria-pressed="false">Humidity</button></div>
+        </div>
+        <div class="chart-key">
+          <span><i class="legend-line" aria-hidden="true"></i><span id="plot-label">Temperature (°C)</span></span>
+          <span><i class="legend-dashed" aria-hidden="true"></i>Alert limit</span>
+        </div>
+        <div class="plot-wrap"><canvas id="chart" role="img" aria-label="Sensor readings plotted over local time. Use the recent readings table below to read individual samples."></canvas><span id="chart-empty">Waiting for the first reading…</span></div>
+        <div class="chart-foot">
+          <div><span id="window-info">Recent samples</span><span id="sample-rate">Local time</span></div>
+          <button type="button" id="chart-hold">Pause chart</button>
+        </div>
+      </section>
+      <section class="scenario-panel panel" aria-labelledby="scenario-heading">
+        <div class="section-head"><div><p class="panel-label">Virtual device</p><h2 id="scenario-heading">Run a scenario</h2></div></div>
+        <div class="scenario-list" role="group" aria-label="Device simulation scenario">
+          <button type="button" data-scenario="normal" aria-pressed="false"><span class="choice"></span><span><b>Normal operation</b><small>Typical lab conditions</small></span></button>
+          <button type="button" data-scenario="heat" aria-pressed="false"><span class="choice"></span><span><b>Heat spike</b><small>Raise the room temperature</small></span></button>
+          <button type="button" data-scenario="humidity" aria-pressed="false"><span class="choice"></span><span><b>High humidity</b><small>Increase relative humidity</small></span></button>
+          <button type="button" data-scenario="offline" aria-pressed="false"><span class="choice"></span><span><b>Disconnect device</b><small>Pause outgoing telemetry</small></span></button>
+        </div>
+        <p id="scenario-feedback" class="feedback" role="status" hidden></p>
+      </section>
+    </div>
+    <div class="lower-grid">
+      <section id="incident-log" class="panel" aria-labelledby="incident-heading">
+        <div class="section-head"><div><p class="panel-label">Rule engine</p><h2 id="incident-heading">Incident log</h2></div><span id="open-count" class="count-tag">0 open</span></div>
+        <div class="incident-tools">
+          <label for="incident-filter">Filter by status</label>
+          <select id="incident-filter" aria-controls="incidents">
+            <option value="all">All incidents</option>
+            <option value="open">Open</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </div>
+        <div id="incidents" class="incident-list"><p class="empty">Waiting for incident history…</p></div>
+      </section>
+      <section id="twin" class="panel" aria-labelledby="twin-heading">
+        <div class="section-head"><div><p class="panel-label">Device configuration</p><h2 id="twin-heading">Device twin</h2></div><span id="twin-state" class="count-tag">Waiting</span></div>
+        <form id="twin-form">
+          <div class="form-fields">
+            <label for="temperature-field">Temperature limit (°C)<input id="temperature-field" name="temperature_limit" type="number" min="15" max="45" step="any" required></label>
+            <label for="humidity-field">Humidity limit (%)<input id="humidity-field" name="humidity_limit" type="number" min="30" max="95" step="any" required></label>
+          </div>
+          <button type="submit" class="save-button">Save limits</button>
+        </form>
+        <p id="twin-feedback" class="feedback" role="status" hidden></p>
+        <dl id="twin-detail" class="twin-detail">
+          <div><dt>Desired limits</dt><dd id="twin-desired">Waiting for settings…</dd></div>
+          <div><dt>Reported limits</dt><dd id="twin-reported">Waiting for the device…</dd></div>
+        </dl>
+      </section>
+    </div>
+    <details class="readings panel" id="recent">
+      <summary><span>Recent readings <small id="sample-count"></small></span><span class="expand" aria-hidden="true">+</span></summary>
+      <div class="table-scroll"><table><caption>Latest 10 simulated MQTT samples, newest first. A CSV export includes all stored samples.</caption><thead><tr><th scope="col">Sample</th><th scope="col">Local time</th><th scope="col">Temperature (°C)</th><th scope="col">Humidity (%)</th></tr></thead><tbody id="recent-body"></tbody></table></div>
+    </details>
+    <footer><span>RoomPulse</span><span>Python · MQTT · SQLite</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+PASS  Normal telemetry: lab-node-01 sample 1, 24.0 C, 50.2% RH
+PASS  Heat event: 35.3 C exceeded 30.0 C; event 1 stayed single for two more samples and then resolved
+PASS  Humidity event: 82.0% RH exceeded 70.0% RH; event 2 stayed single for two more samples and then resolved
+PASS  Offline event: event 3 open after stale timeout (6 s); row count held at 9
+PASS  Offline twin update: desired v2 at 34 C / 74% RH, reported remained v1
+PASS  Reconnection: telemetry resumed and device acknowledged v2
+PASS  CSV export: 10 distinct rows; first row matched the live API
+PASS  Persistence: after restart, 10 original sample IDs, three resolved events and configuration v2 were available
+PASS  Revised alert rule: 35.6 C stayed below the acknowledged 40 C limit; no heat event opened
+All demo checks passed in 20.6 seconds.
