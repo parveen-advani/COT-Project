@@ -45,16 +45,16 @@ In the same folder, run `py verify_demo.py` on Windows or `python3 verify_demo.p
 - The subscriber processes readings and updates the database and alerts. The browser reads the gateway’s JSON at `/api/state`. The CSV download uses `/api/export.csv`. You can open either endpoint in the same browser.
 - Configuration travels in the other direction. The application records **desired** limits. The node receives them and returns **reported** limits. An offline node acknowledges the latest saved settings when it reconnects.
 
-## Short viva cues
+## Viva questions and answers
 
-| Question | A short answer you can explain |
+| Question | Short answer |
 | --- | --- |
-| Hardware kahan hai? | Temperature aur humidity Python ka virtual node generate karta hai. MQTT messages sach mein local TCP connection par jaate hain. Database mein wahi received readings save hoti hain. |
-| Cloud ka part kahan hai? | Broker, telemetry processing, storage aur dashboard ek hosted IoT system ke roles dikhate hain. Is demo mein ye sab mere laptop par chalte hain. |
-| Broker kyun chahiye? | Node ek topic par publish karta hai. Subscriber us topic ko follow karta hai. Node ko subscriber ka address ya database details dene ki zaroorat nahi hoti. |
-| QoS 0 ka kya matlab hai? | Har message ki delivery ka MQTT acknowledgement nahi aata. Isliye individual reading miss ho sakti hai. Ye trade-off regular lab telemetry ke liye dikhaya gaya hai. |
-| Dashboard mein last reading dikh rahi hai. Node online kaise pata chalega? | Last reading purani bhi ho sakti hai. Gateway last message ki age dekhta hai. Chhe seconds tak naya message na aaye to offline alert dikhta hai. |
-| Real deployment mein kya badlega? | Sensor board ko isi format mein data bhejna hoga. Network par deploy karne ke liye authenticated devices, TLS aur topic permissions chahiye. Yahan broker aur web server sirf loopback par sunte hain. |
+| Where do the temperature and humidity readings come from? | A virtual sensor written in Python generates the readings. It sends them as MQTT messages over a local TCP connection, and the gateway saves the readings it receives in SQLite. |
+| Which part of RoomPulse demonstrates cloud computing? | My laptop runs the services that a cloud platform would normally host. The broker routes messages, the gateway checks readings for alerts, the database stores them, and the dashboard displays them. |
+| Why does the sensor use an MQTT broker? | The sensor publishes readings to a named channel called a topic. The gateway subscribes to that topic, and the broker forwards each reading to it. The sensor only needs to know the broker's address and the topic name. |
+| What does MQTT Quality of Service level 0 (QoS 0) mean? | It means “at most once” delivery. The sender does not wait for a delivery acknowledgement or retry a missed message. A reading can be lost, but in normal operation the sensor sends a fresh one about two seconds later. |
+| If the dashboard still shows a temperature, how can I tell whether the sensor is online? | Check **Device link** and the age of the last sample. If six seconds pass without a new reading, the gateway marks the sensor **Offline**. The dashboard keeps the previous temperature visible and labels it **Last known**. |
+| What would change in a real lab deployment? | I would connect a physical temperature and humidity sensor to a board and have it publish readings in the same format. To run the broker on a network, I would authenticate each device, encrypt connections with TLS, and limit which topics each device can use. |
 
 ## If the demo does not start
 
